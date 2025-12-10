@@ -1,0 +1,26 @@
+# Streamlit untuk web framework
+streamlit>=1.28.1,<2.0.0
+
+# Streamlit-chat untuk interface chat interaktif
+streamlit-chat>=0.1.1
+
+# Requests untuk HTTP calls ke n8n
+requests>=2.31.0
+
+# Redis untuk session management
+redis>=4.5.0
+
+# Flask untuk webhook server
+Flask>=2.3.0
+
+# UUID untuk session ID generation
+uuid
+
+# Pillow untuk image processing jika diperlukan (compatible with Python 3.13)
+Pillow>=10.1.0
+
+# python-dotenv untuk environment variables
+python-dotenv>=1.0.0
+
+# streamlit-authenticator untuk login (optional alternative)
+streamlit-authenticator>=0.2.3

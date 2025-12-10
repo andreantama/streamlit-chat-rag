@@ -1,0 +1,62 @@
+services:
+  # Redis Database
+  redis:
+    image: redis:7.2-alpine
+    container_name: medical-rag-redis
+    ports:
+      - "6717:6379"  # Host port 6717 -> Container port 6379
+    volumes:
+      - redis_data:/data
+      - ./docker/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks:
+      - medical-rag-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # Medical RAG Chat Application
+  app:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: medical-rag-app
+    ports:
+      - "8501:8501"  # Streamlit
+      - "8502:8502"  # Webhook server
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379  # Internal container port
+      - REDIS_DB=0
+      - REDIS_URL=redis://redis:6379/0
+      - WEBHOOK_RESPONSE_PORT=8502
+      - N8N_WEBHOOK_URL=https://n8n-workflow.rsudrsoetomo.jatimprov.go.id/webhook-test/f9aacd3e-336d-4037-bfed-45412062d5bf
+      - N8N_SESSION_COOKIE=1765246445.36.190.50993|4d98716ca87ff38dc6b271703d9015cd
+    volumes:
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - medical-rag-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+networks:
+  medical-rag-network:
+    driver: bridge
+    name: medical-rag-network
+
+volumes:
+  redis_data:
+    driver: local
+    name: medical-rag-redis-data
